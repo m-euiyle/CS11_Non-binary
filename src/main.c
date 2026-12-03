@@ -230,7 +230,7 @@ int main(void){
     float powerupDropChance = 0.18f;
     float powerupLifetime = 10.0f;
     float powerupRadius = 16.0f;
-    float effectDuration = 10.0f;
+    float effectDuration = 5.0f;
     float rapidTimer = 0.0f;
     float tripleTimer = 0.0f;
     float magnetTimer = 0.0f;
