@@ -1,15 +1,47 @@
-# Map texture canvases
+# Survivor.io Clone
 
-These are repeating RGBA PNG tiles. The game map currently uses 64 x 64 world
-unit tiles, so create each tile at `128 x 128` pixels (2x source art) and draw
-it at `64 x 64` world units.
+A C99 desktop survival game built with raylib. The project uses CMake as its
+recommended, cross-platform build system.
 
-| File | Canvas |
-|---|---:|
-| `tiles/grass_template.png` | 128 x 128 |
-| `tiles/road_template.png` | 128 x 128 |
-| `tiles/lab_floor_template.png` | 128 x 128 |
+## Requirements
 
-Make tile edges seamless. Map textures are not loaded by the game yet. See the
-[asset overview](../README.md) and
-[sprite canvas sizes](../sprites/README.md).
+- CMake 3.16 or newer
+- A C99-compatible compiler
+- raylib 5.x or newer
+
+Install raylib through your platform's package manager or from the official
+raylib distribution. CMake will look for a raylib CMake package or
+`pkg-config` package. If raylib is installed in a custom location, set
+`RAYLIB_ROOT` to that installation prefix.
+
+## Build
+
+```sh
+cmake -S . -B build
+cmake --build build
+```
+
+For a custom raylib installation:
+
+```sh
+cmake -S . -B build -DRAYLIB_ROOT=/path/to/raylib
+cmake --build build
+```
+
+On Windows, use forward slashes in the CMake path value, for example:
+`-DRAYLIB_ROOT=C:/path/to/raylib`.
+If `raymath.h` is kept in a separate raylib source checkout, also set
+`-DRAYLIB_SOURCE_DIR=/path/to/raylib`.
+
+The optional Makefile supports `pkg-config` or a custom prefix:
+
+```sh
+make
+make RAYLIB_ROOT=/path/to/raylib
+```
+
+The Makefile also accepts `RAYLIB_SOURCE_DIR` when raylib headers live outside
+the installation prefix.
+
+The game saves player progress to `save.dat` in its working directory. Build
+outputs and this local save file are excluded by `.gitignore`.

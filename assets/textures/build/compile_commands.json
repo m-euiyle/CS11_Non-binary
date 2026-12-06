@@ -1,0 +1,56 @@
+[
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\main.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\main.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/main.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/main.c.obj"
+},
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\input.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\input.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/input.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/input.c.obj"
+},
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\entities.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\entities.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/entities.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/entities.c.obj"
+},
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\spatial_grid.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\spatial_grid.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/spatial_grid.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/spatial_grid.c.obj"
+},
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\weapons.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\weapons.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/weapons.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/weapons.c.obj"
+},
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\wave_director.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\wave_director.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/wave_director.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/wave_director.c.obj"
+},
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\map.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\map.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/map.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/map.c.obj"
+},
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\renderer.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\renderer.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/renderer.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/renderer.c.obj"
+},
+{
+  "directory": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build",
+  "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/.\" -I\"C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/include\" -isystem /raylib/raylib/src -std=gnu99 -o CMakeFiles\\survivor_io.dir\\save_system.c.obj -c \"C:\\Users\\Adiel Mathieu Jagdon\\Downloads\\NonBinary\\save_system.c\"",
+  "file": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/save_system.c",
+  "output": "C:/Users/Adiel Mathieu Jagdon/Downloads/NonBinary/build/CMakeFiles/survivor_io.dir/save_system.c.obj"
+}
+]
