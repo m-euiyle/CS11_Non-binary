@@ -867,6 +867,7 @@ int main(void){
         DrawCircle(screenCenter.x,screenCenter.y,10.0f,GREEN); //Screen center
         //DrawCircle(playerPosition.x,playerPosition.y,10.0f,BLUE); //Player position
         //DrawCircle(camera.target.x,camera.target.y,10.0f,RED); //Camera target
+        //
 
         EndDrawing();
     }
