@@ -194,8 +194,6 @@ void DrawOutlinedText(const char *text, int posX, int posY, int fontSize, Color 
 }
 
 int main(void){
-    int screenWidth = 1080;
-    int screenHeight = 720;
     int wave = 1;
     int maxEnemies = 64;
     int enemiesPerWave = 5;
@@ -246,13 +244,16 @@ int main(void){
     float bannerDuration = 2.5f;
     float bannerTimer = 0.0f;
 
-    InitWindow(screenWidth, screenHeight, "Survivor");
+    InitWindow(1080, 720, "Survivor");
     SetTargetFPS(60);
     ToggleFullscreen();
     srand((unsigned int)time(NULL));
 
+    int screenW = GetScreenWidth();
+    int screenH = GetScreenHeight();
+    Vector2 screenCenter = {screenW/ 2.0f, screenH/ 2.0f};
 
-    Vector2 playerPosition = {screenWidth/2.0f, screenHeight/2.0f};
+    Vector2 playerPosition = {screenW/2.0f, screenH/2.0f};
     Vector2 size = {50, 50};
     Vector2 origin = {size.x/2, size.y/2};
     float rotation = 0.0f;
@@ -269,13 +270,17 @@ int main(void){
 
     Camera2D camera = { 0 };
     camera.target = playerPosition;
-    camera.offset = (Vector2){GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f};
+    camera.offset = screenCenter;
     camera.rotation = 0.0f;
     camera.zoom = 1.0f;
 
     while (!WindowShouldClose()){
         float dt = GetFrameTime();
         int activeEnemies = 0;
+        float camAlpha = 1.0f - expf(-cameraSmoothness * dt);
+        Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), camera);
+        float mouseX = mouse.x - playerPosition.x;
+        float mouseY = mouse.y - playerPosition.y;
 
         if (!isGameStarted && !isGameOver &&
             (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))) {
@@ -327,7 +332,7 @@ int main(void){
                 spawnTimer = 0.0f;
                 bulletTimer = 0.0f;
                 screenShake = (ScreenShake){ 0 };
-                playerPosition = (Vector2){screenWidth/2.0f, screenHeight/2.0f};
+                playerPosition = (Vector2){screenW/2.0f, screenH/2.0f};
                 camera.target = playerPosition;
                 isGameOver = 0;
                 isGameStarted = 1;
@@ -369,19 +374,15 @@ int main(void){
             playerPosition.y += Movement.y;
 
             //LookatMouse
-            Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), camera);
-            float dx = mouse.x - playerPosition.x;
-            float dy = mouse.y - playerPosition.y;
-            rotation = atan2f(dy, dx) * RAD2DEG;
+            rotation = atan2f(mouseY, mouseX) * RAD2DEG;
 
             //Camera
-            float camAlpha = 1.0f - expf(-cameraSmoothness * dt);
             camera.target.x += (playerPosition.x - camera.target.x) * camAlpha;
             camera.target.y += (playerPosition.y - camera.target.y) * camAlpha;
 
             Vector2 topLeft = GetScreenToWorld2D((Vector2){0, 0}, camera);
             Vector2 bottomRight = GetScreenToWorld2D(
-                (Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()}, camera);
+                (Vector2){(float)screenW, (float)screenH}, camera);
 
             //Invincibility countdown
             if (invincibleTimer > 0.0f) {
@@ -395,7 +396,7 @@ int main(void){
             int enemyHealth = 3 + (wave - 1) / 4;
             spawnTimer += dt;
             if (spawnedThisWave < enemiesPerWave && spawnTimer >= spawnInterval) {
-                if (SpawnEnemy(enemy, GetScreenWidth(), GetScreenHeight(), maxEnemies, maxSpeed, enemyHealth, playerPosition, camera)) {
+                if (SpawnEnemy(enemy, screenW, screenH, maxEnemies, maxSpeed, enemyHealth, playerPosition, camera)) {
                     spawnedThisWave++;
                     spawnTimer = 0.0f;
                 }
@@ -600,17 +601,21 @@ int main(void){
         }
         ClearBackground(backgroundColor);
 
-        Camera2D renderCamera = camera;
         if (introActive) {
             float easedProgress = introProgress * introProgress * (3.0f - 2.0f * introProgress);
-            renderCamera.zoom = 1.0f + (introZoom - 1.0f) * (1.0f - easedProgress);
+            camera.zoom = 1.0f + (introZoom - 1.0f) * (1.0f - easedProgress);
         }
         if (screenShake.timer > 0.0f && screenShake.duration > 0.0f) {
-            float intensity = screenShake.magnitude * screenShake.timer / screenShake.duration;
-            renderCamera.offset.x += GetRandomFloat(-intensity, intensity);
-            renderCamera.offset.y += GetRandomFloat(-intensity, intensity);
+            if(screenShake.timer > 0.1f && screenShake.duration > 0.1f){
+                float intensity = screenShake.magnitude * screenShake.timer / screenShake.duration;
+                camera.offset.x += GetRandomFloat(-intensity, intensity);
+                camera.offset.y += GetRandomFloat(-intensity, intensity);
+            } else {
+                camera.offset.x += (camera.offset.x-screenCenter.x)*camAlpha;
+                camera.offset.y += (camera.offset.y-screenCenter.y)*camAlpha;
+            }
         }
-        BeginMode2D(renderCamera);
+        BeginMode2D(camera);
 
         //PowerupsSpawn
         for (int i = 0; i < maxPowerups; i++) {
@@ -661,9 +666,6 @@ int main(void){
         }
 
         EndMode2D();
-
-        int screenW = GetScreenWidth();
-        int screenH = GetScreenHeight();
 
         if (introActive) {
             float vignetteAlpha = 0.9f * (1.0f - introProgress);
@@ -762,22 +764,21 @@ int main(void){
         }
 
         if (isGameOver) {
-            int w = GetScreenWidth();
-            int h = GetScreenHeight();
-            DrawRectangle(0, 0, w, h, Fade(BLACK, 0.6f));
+            DrawRectangle(0, 0, screenW, screenH, Fade(BLACK, 0.6f));
             const char *title = "GAME OVER";
             const char *sub = TextFormat("Score: %d   Wave: %d", score, wave);
             const char *hint = "Press R to restart";
-            DrawText(title, (w - MeasureText(title, 64)) / 2, h / 2 - 80, 64, RAYWHITE);
-            DrawText(sub, (w - MeasureText(sub, 28)) / 2, h / 2, 28, RAYWHITE);
-            DrawText(hint, (w - MeasureText(hint, 24)) / 2, h / 2 + 50, 24, LIGHTGRAY);
+            DrawText(title, (screenW - MeasureText(title, 64)) / 2, screenH/ 2 - 80, 64, RAYWHITE);
+            DrawText(sub, (screenW - MeasureText(sub, 28)) / 2, screenH / 2, 28, RAYWHITE);
+            DrawText(hint, (screenW - MeasureText(hint, 24)) / 2, screenH / 2 + 50, 24, LIGHTGRAY);
         } else if (countdownTimer > 0.0f) {
-            int w = GetScreenWidth();
-            int h = GetScreenHeight();
             int count = (int)ceilf(countdownTimer);
             const char *number = TextFormat("%d", count);
-            DrawOutlinedText(number, (w - MeasureText(number, 120)) / 2, (h - 120) / 2, 120, RAYWHITE, 3, BLACK);
+            DrawOutlinedText(number, (screenW - MeasureText(number, 120)) / 2, (screenH - 120) / 2, 120, RAYWHITE, 3, BLACK);
         }
+
+        //DEBUG
+        DrawCircle(screenCenter.x,screenCenter.y,10.0f,GREEN); //CENTER_MARK
 
         EndDrawing();
     }
