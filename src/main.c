@@ -17,6 +17,8 @@ typedef struct Enemy {
     int health;
     int maxHealth;
     bool active;
+    float hitTimer;
+    float shakeTimer;
 } Enemy;
 
 static float GetRandomFloat(float min, float max) {
@@ -68,6 +70,8 @@ static bool SpawnEnemy(Enemy *enemy, int screenWidth, int screenHeight, int maxE
             enemy[i].size = 50.0f;
             enemy[i].health = enemyHealth;
             enemy[i].maxHealth = enemyHealth;
+            enemy[i].hitTimer = 0.0f;
+            enemy[i].shakeTimer = 0.0f;
             enemy[i].active = true;
             return true;
         }
@@ -164,6 +168,36 @@ typedef struct ScreenShake {
     float duration;
     float magnitude;
 } ScreenShake;
+
+typedef struct Particle {
+    Vector2 position;
+    Vector2 velocity;
+    float life;
+    float maxLife;
+    float size;
+    Color color;
+    bool active;
+} Particle;
+
+static void SpawnParticles(Particle *particles, int maxParticles, Vector2 position,
+                          int count, float minSpeed, float maxSpeed, float life,
+                          float size, Color color) {
+    int spawned = 0;
+    for (int i = 0; i < maxParticles && spawned < count; i++) {
+        if (particles[i].active) continue;
+
+        float angle = GetRandomFloat(0.0f, 2.0f * PI);
+        float speed = GetRandomFloat(minSpeed, maxSpeed);
+        particles[i].position = position;
+        particles[i].velocity = (Vector2){ cosf(angle) * speed, sinf(angle) * speed };
+        particles[i].life = life;
+        particles[i].maxLife = life;
+        particles[i].size = size;
+        particles[i].color = color;
+        particles[i].active = true;
+        spawned++;
+    }
+}
 
 static void TriggerScreenShake(ScreenShake *shake, float duration, float magnitude) {
     if (magnitude >= shake->magnitude || shake->timer <= 0.0f) {
@@ -266,6 +300,8 @@ int main(void){
     float bulletTimer = 0.0f;
 
     Powerup *powerup = (Powerup *)calloc(maxPowerups, sizeof(Powerup));
+    int maxParticles = 256;
+    Particle *particles = (Particle *)calloc(maxParticles, sizeof(Particle));
 
 
     Camera2D camera = { 0 };
@@ -314,6 +350,7 @@ int main(void){
                 memset(enemy, 0, maxEnemies * sizeof(Enemy));
                 memset(bullet, 0, maxBullets * sizeof(Bullet));
                 memset(powerup, 0, maxPowerups * sizeof(Powerup));
+                memset(particles, 0, maxParticles * sizeof(Particle));
                 wave = 1;
                 enemiesPerWave = 5;
                 spawnedThisWave = 0;
@@ -411,6 +448,12 @@ int main(void){
 
             for (int i = 0; i < maxEnemies; i++) {
                 if (enemy[i].active) {
+                    if (enemy[i].hitTimer > 0.0f) {
+                        enemy[i].hitTimer = fmaxf(0.0f, enemy[i].hitTimer - dt);
+                    }
+                    if (enemy[i].shakeTimer > 0.0f) {
+                        enemy[i].shakeTimer = fmaxf(0.0f, enemy[i].shakeTimer - dt);
+                    }
                     float edx = playerPosition.x - enemy[i].position.x;
                     float edy = playerPosition.y - enemy[i].position.y;
                     float distance = sqrtf(edx * edx + edy * edy);
@@ -420,6 +463,21 @@ int main(void){
                         enemy[i].rotation = atan2f(edy, edx) * RAD2DEG;
                     }
                 }
+            }
+
+            for (int i = 0; i < maxParticles; i++) {
+                if (!particles[i].active) continue;
+
+                particles[i].life -= dt;
+                if (particles[i].life <= 0.0f) {
+                    particles[i].active = false;
+                    continue;
+                }
+
+                particles[i].velocity.x *= powf(0.08f, dt);
+                particles[i].velocity.y *= powf(0.08f, dt);
+                particles[i].position.x += particles[i].velocity.x * dt;
+                particles[i].position.y += particles[i].velocity.y * dt;
             }
 
             for (int i = 0; i < maxBullets; i++) {
@@ -451,8 +509,16 @@ int main(void){
                     if (CheckCollisionCircleRec(bullet[i].position, bullet[i].size, enemyRect)) {
                         bullet[i].active = false;
                         enemy[j].health--;
+                        enemy[j].hitTimer = 0.12f;
+                        enemy[j].shakeTimer = 0.10f;
+                        SpawnParticles(particles, maxParticles, enemy[j].position,
+                                       4, 35.0f, 85.0f, 0.22f, 4.0f, RED);
                         TriggerScreenShake(&screenShake, 0.06f, 1.0f);
                         if (enemy[j].health <= 0) {
+                            SpawnParticles(particles, maxParticles, enemy[j].position,
+                                           18, 90.0f, 220.0f, 0.55f, 6.0f, RED);
+                            SpawnParticles(particles, maxParticles, enemy[j].position,
+                                           8, 40.0f, 120.0f, 0.40f, 5.0f, ORANGE);
                             enemy[j].active = false;
                             score += 10;
                             TriggerScreenShake(&screenShake, 0.08f, 1.5f);
@@ -485,6 +551,8 @@ int main(void){
                         enemy[i].size - hitShrink * 2.0f
                     };
                     if (CheckCollisionRecs(playerHitbox, enemyRect)) {
+                        SpawnParticles(particles, maxParticles, enemy[i].position,
+                                       14, 70.0f, 180.0f, 0.45f, 5.0f, RED);
                         enemy[i].active = false;
                         health--;
                         invincibleTimer = invincibleDuration;
@@ -630,25 +698,43 @@ int main(void){
             DrawText(letter, (int)p.x - MeasureText(letter, 20) / 2, (int)p.y - 10, 20, WHITE);
         }
 
+        for (int i = 0; i < maxParticles; i++) {
+            if (!particles[i].active) continue;
+
+            float progress = particles[i].life / particles[i].maxLife;
+            Color particleColor = Fade(particles[i].color, progress);
+            DrawCircleV(particles[i].position, particles[i].size * progress, particleColor);
+        }
+
         for (int i = 0; i < maxEnemies; i++) {
             if (enemy[i].active) {
-                Rectangle enemyRect = { enemy[i].position.x, enemy[i].position.y, enemy[i].size, enemy[i].size };
-                DrawRectanglePro(enemyRect, (Vector2){enemy[i].size/2, enemy[i].size/2}, enemy[i].rotation, BLUE);
-
-                float healthRatio = (float)enemy[i].health / (float)enemy[i].maxHealth;
-                Color healthColor = healthRatio > 0.75f ? GREEN : (healthRatio > 0.4f ? GOLD : RED);
-                float pipSize = 9.0f;
-                float pipGap = 3.0f;
-                float pipsWidth = enemy[i].maxHealth * pipSize + (enemy[i].maxHealth - 1) * pipGap;
-                float pipX = enemy[i].position.x - pipsWidth / 2.0f;
-                float pipY = enemy[i].position.y - enemy[i].size / 2.0f - pipSize - 5.0f;
-                for (int pip = 0; pip < enemy[i].maxHealth; pip++) {
-                    Rectangle pipRect = { pipX + pip * (pipSize + pipGap), pipY, pipSize, pipSize };
-                    DrawRectangleRec(pipRect, pip < enemy[i].health ? healthColor : BLACK);
-                    DrawRectangleLinesEx(pipRect, 1.0f, BLACK);
+                Vector2 drawPosition = enemy[i].position;
+                if (enemy[i].shakeTimer > 0.0f) {
+                    drawPosition.x += GetRandomFloat(-2.5f, 2.5f);
+                    drawPosition.y += GetRandomFloat(-2.5f, 2.5f);
                 }
+
+                Rectangle enemyRect = { drawPosition.x, drawPosition.y, enemy[i].size, enemy[i].size };
+                Color enemyColor = enemy[i].hitTimer > 0.0f
+                    ? ColorLerp(BLUE, RED, enemy[i].hitTimer / 0.12f)
+                    : BLUE;
+                DrawRectanglePro(enemyRect, (Vector2){enemy[i].size/2, enemy[i].size/2}, enemy[i].rotation, enemyColor);
             }
         }
+               // float healthRatio = (float)enemy[i].health / (float)enemy[i].maxHealth;
+                //Color healthColor = healthRatio > 0.75f ? GREEN : (healthRatio > 0.4f ? GOLD : RED);
+                //float pipSize = 9.0f;
+                //float pipGap = 3.0f;
+                //float pipsWidth = enemy[i].maxHealth * pipSize + (enemy[i].maxHealth - 1) * pipGap;
+                //float pipX = enemy[i].position.x - pipsWidth / 2.0f;
+                //float pipY = enemy[i].position.y - enemy[i].size / 2.0f - pipSize - 5.0f;
+                //for (int pip = 0; pip < enemy[i].maxHealth; pip++) {
+                  //  Rectangle pipRect = { pipX + pip * (pipSize + pipGap), pipY, pipSize, pipSize };
+                    //DrawRectangleRec(pipRect, pip < enemy[i].health ? healthColor : BLACK);
+                    //DrawRectangleLinesEx(pipRect, 1.0f, BLACK);
+                //}
+            //}
+        //}
 
         for (int i = 0; i < maxBullets; i++) {
             if (bullet[i].active) {
@@ -786,6 +872,7 @@ int main(void){
     free(enemy);
     free(bullet);
     free(powerup);
+    free(particles);
     CloseWindow();
     return 0;
 }
