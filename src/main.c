@@ -9,6 +9,9 @@
 #define RAD2DEG (180.0f/3.14159265358979323846f)
 #endif
 
+// Hit shake: comment out the next line to switch from camera shake to enemy shake
+#define HIT_SHAKE_CAMERA
+
 typedef struct Enemy {
     Vector2 position;
     float speed;
@@ -87,7 +90,7 @@ typedef struct Bullet {
     bool active;
 } Bullet;
 
-//Bullet
+// Bullet
 static void SpawnBullet(Bullet *bullet, Vector2 playerPosition, float rotation, int maxBullets, int bulletPerShoot) {
     const float spreadDeg = 12.0f;
     int spawned = 0;
@@ -247,8 +250,10 @@ int main(void){
     float countdownDuration = 3.0f;
     float countdownTimer = 0.0f;
     ScreenShake screenShake = { 0 };
+    float gameOverTimer = 0.0f;
+    float gameOverDuration = 1.2f;
 
-    // Health / invincibility
+    // Health
     int startingMaxHealth = 5;
     int maxHealth = startingMaxHealth;
     int maxHealthLimit = 12;
@@ -274,7 +279,7 @@ int main(void){
     float pickupTextTimer = 0.0f;
     Color pickupTextColor = WHITE;
 
-    // Wave banner
+    // Banner
     float bannerDuration = 2.5f;
     float bannerTimer = 0.0f;
 
@@ -303,7 +308,7 @@ int main(void){
     int maxParticles = 256;
     Particle *particles = (Particle *)calloc(maxParticles, sizeof(Particle));
 
-
+    // Camera: offset stays at screen center, shake is applied only when drawing
     Camera2D camera = { 0 };
     camera.target = playerPosition;
     camera.offset = screenCenter;
@@ -314,9 +319,6 @@ int main(void){
         float dt = GetFrameTime();
         int activeEnemies = 0;
         float camAlpha = 1.0f - expf(-cameraSmoothness * dt);
-        Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), camera);
-        float mouseX = mouse.x - playerPosition.x;
-        float mouseY = mouse.y - playerPosition.y;
 
         if (!isGameStarted && !isGameOver &&
             (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))) {
@@ -344,9 +346,27 @@ int main(void){
             if (screenShake.timer < 0.0f) screenShake.timer = 0.0f;
         }
 
+        // Particles (also run during game over)
+        for (int i = 0; i < maxParticles; i++) {
+            if (!particles[i].active) continue;
+
+            particles[i].life -= dt;
+            if (particles[i].life <= 0.0f) {
+                particles[i].active = false;
+                continue;
+            }
+
+            particles[i].velocity.x *= powf(0.08f, dt);
+            particles[i].velocity.y *= powf(0.08f, dt);
+            particles[i].position.x += particles[i].velocity.x * dt;
+            particles[i].position.y += particles[i].velocity.y * dt;
+        }
+
         if (isGameOver) {
-            if (IsKeyPressed(KEY_R)) {
-                // Reset everything
+            gameOverTimer += dt;
+            if (gameOverTimer > gameOverDuration) gameOverTimer = gameOverDuration;
+            if (IsKeyPressed(KEY_R) && gameOverTimer >= gameOverDuration * 0.6f) {
+                // Reset
                 memset(enemy, 0, maxEnemies * sizeof(Enemy));
                 memset(bullet, 0, maxBullets * sizeof(Bullet));
                 memset(powerup, 0, maxPowerups * sizeof(Powerup));
@@ -369,8 +389,11 @@ int main(void){
                 spawnTimer = 0.0f;
                 bulletTimer = 0.0f;
                 screenShake = (ScreenShake){ 0 };
+                gameOverTimer = 0.0f;
                 playerPosition = (Vector2){screenW/2.0f, screenH/2.0f};
                 camera.target = playerPosition;
+                camera.offset = screenCenter;
+                camera.zoom = 1.0f;
                 isGameOver = 0;
                 isGameStarted = 1;
                 startTransitionTimer = startTransitionDuration;
@@ -386,48 +409,40 @@ int main(void){
             int currentFireRate = (rapidTimer > 0.0f) ? 15 : fireRate;
             int currentShots = (tripleTimer > 0.0f) ? 3 : bulletPerShoot;
 
-            //WASD
-            Vector2 Movement = {0, 0};
-            if (IsKeyDown(KEY_W)){
-                Movement.y -= speed * dt;
-            }
-            if (IsKeyDown(KEY_S)){
-                Movement.y += speed * dt;
-            }
-            if (IsKeyDown(KEY_A)){
-                Movement.x -= speed * dt;
-            }
-            if (IsKeyDown(KEY_D)){
-                Movement.x += speed * dt;
+            // WASD
+            Vector2 dir = {0, 0};
+            if (IsKeyDown(KEY_W)) dir.y -= 1.0f;
+            if (IsKeyDown(KEY_S)) dir.y += 1.0f;
+            if (IsKeyDown(KEY_A)) dir.x -= 1.0f;
+            if (IsKeyDown(KEY_D)) dir.x += 1.0f;
+
+            float dirLen = sqrtf(dir.x * dir.x + dir.y * dir.y);
+            if (dirLen > 0.0f) {
+                playerPosition.x += (dir.x / dirLen) * speed * dt;
+                playerPosition.y += (dir.y / dirLen) * speed * dt;
             }
 
-            if (Movement.x != 0 || Movement.y != 0) {
-                float invLen = 1/sqrtf(2);
-                Movement.x *= invLen;
-                Movement.y *= invLen;
-            }
-
-            playerPosition.x += Movement.x;
-            playerPosition.y += Movement.y;
-
-            //LookatMouse
-            rotation = atan2f(mouseY, mouseX) * RAD2DEG;
-
-            //Camera
+            // Camera follow
+            camera.zoom = 1.0f;
+            camera.offset = screenCenter;
             camera.target.x += (playerPosition.x - camera.target.x) * camAlpha;
             camera.target.y += (playerPosition.y - camera.target.y) * camAlpha;
+
+            // Aim (uses updated camera)
+            Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), camera);
+            rotation = atan2f(mouse.y - playerPosition.y, mouse.x - playerPosition.x) * RAD2DEG;
 
             Vector2 topLeft = GetScreenToWorld2D((Vector2){0, 0}, camera);
             Vector2 bottomRight = GetScreenToWorld2D(
                 (Vector2){(float)screenW, (float)screenH}, camera);
 
-            //Invincibility countdown
+            // Invincibility
             if (invincibleTimer > 0.0f) {
                 invincibleTimer -= dt;
                 if (invincibleTimer < 0.0f) invincibleTimer = 0.0f;
             }
 
-            //Enemy
+            // Enemy
             float spawnInterval = fmaxf(0.4f, 1.5f - (wave - 1) * 0.08f);
             int maxSpeed = baseEnemySpeed + (wave - 1) * 25;
             int enemyHealth = 3 + (wave - 1) / 4;
@@ -439,7 +454,7 @@ int main(void){
                 }
             }
 
-            //Bullet
+            // Bullet
             bulletTimer += dt;
             if (bulletTimer >= 1.0f / currentFireRate) {
                 bulletTimer = 0.0f;
@@ -463,21 +478,6 @@ int main(void){
                         enemy[i].rotation = atan2f(edy, edx) * RAD2DEG;
                     }
                 }
-            }
-
-            for (int i = 0; i < maxParticles; i++) {
-                if (!particles[i].active) continue;
-
-                particles[i].life -= dt;
-                if (particles[i].life <= 0.0f) {
-                    particles[i].active = false;
-                    continue;
-                }
-
-                particles[i].velocity.x *= powf(0.08f, dt);
-                particles[i].velocity.y *= powf(0.08f, dt);
-                particles[i].position.x += particles[i].velocity.x * dt;
-                particles[i].position.y += particles[i].velocity.y * dt;
             }
 
             for (int i = 0; i < maxBullets; i++) {
@@ -510,10 +510,13 @@ int main(void){
                         bullet[i].active = false;
                         enemy[j].health--;
                         enemy[j].hitTimer = 0.12f;
+#ifdef HIT_SHAKE_CAMERA
+                        TriggerScreenShake(&screenShake, 0.06f, 1.0f);
+#else
                         enemy[j].shakeTimer = 0.10f;
+#endif
                         SpawnParticles(particles, maxParticles, enemy[j].position,
                                        4, 35.0f, 85.0f, 0.22f, 4.0f, RED);
-                        TriggerScreenShake(&screenShake, 0.06f, 1.0f);
                         if (enemy[j].health <= 0) {
                             SpawnParticles(particles, maxParticles, enemy[j].position,
                                            18, 90.0f, 220.0f, 0.55f, 6.0f, RED);
@@ -521,8 +524,10 @@ int main(void){
                                            8, 40.0f, 120.0f, 0.40f, 5.0f, ORANGE);
                             enemy[j].active = false;
                             score += 10;
+#ifdef HIT_SHAKE_CAMERA
                             TriggerScreenShake(&screenShake, 0.08f, 1.5f);
-                            //Drop Chance
+#endif
+                            // Drop
                             if (GetRandomFloat(0.0f, 1.0f) < powerupDropChance) {
                                 SpawnPowerup(powerup, maxPowerups, enemy[j].position, powerupLifetime);
                             }
@@ -532,7 +537,7 @@ int main(void){
                 }
             }
 
-            //Enemy touches player
+            // Player hit
             float hitShrink = 6.0f;
             Rectangle playerHitbox = {
                 playerPosition.x - size.x / 2.0f + hitShrink,
@@ -560,13 +565,17 @@ int main(void){
                         if (health <= 0) {
                             health = 0;
                             isGameOver = 1;
+                            gameOverTimer = 0.0f;
+                            SpawnParticles(particles, maxParticles, playerPosition,
+                                           30, 100.0f, 320.0f, 0.8f, 7.0f, RED);
+                            TriggerScreenShake(&screenShake, 0.5f, 14.0f);
                         }
                         break;
                     }
                 }
             }
 
-            //Powerups expire + pickup
+            // Powerups
             for (int i = 0; i < maxPowerups; i++) {
                 if (!powerup[i].active) continue;
 
@@ -653,7 +662,7 @@ int main(void){
             for (int i = 0; i < maxEnemies; i++) if (enemy[i].active) activeEnemies++;
         }
 
-        //Game
+        // Draw
         BeginDrawing();
 
         bool introActive = isGameStarted && !isGameOver && startTransitionTimer > 0.0f;
@@ -669,23 +678,28 @@ int main(void){
         }
         ClearBackground(backgroundColor);
 
+        float goProgress = isGameOver ? fminf(1.0f, gameOverTimer / gameOverDuration) : 0.0f;
+        float goEase = goProgress * goProgress * (3.0f - 2.0f * goProgress);
+
+        // Draw camera (copy so shake never leaks into game logic)
+        Camera2D drawCamera = camera;
+        drawCamera.offset = screenCenter;
+        drawCamera.zoom = 1.0f;
         if (introActive) {
             float easedProgress = introProgress * introProgress * (3.0f - 2.0f * introProgress);
-            camera.zoom = 1.0f + (introZoom - 1.0f) * (1.0f - easedProgress);
+            drawCamera.zoom = 1.0f + (introZoom - 1.0f) * (1.0f - easedProgress);
+        }
+        if (isGameOver) {
+            drawCamera.zoom = 1.0f + 0.12f * goEase; // slow push-in
         }
         if (screenShake.timer > 0.0f && screenShake.duration > 0.0f) {
-            if(screenShake.timer > 0.1f && screenShake.duration > 0.1f){
-                float intensity = screenShake.magnitude * screenShake.timer / screenShake.duration;
-                camera.offset.x += GetRandomFloat(-intensity, intensity);
-                camera.offset.y += GetRandomFloat(-intensity, intensity);
-            } else {
-                camera.offset.x += (camera.offset.x-screenCenter.x)*camAlpha;
-                camera.offset.y += (camera.offset.y-screenCenter.y)*camAlpha;
-            }
+            float intensity = screenShake.magnitude * screenShake.timer / screenShake.duration;
+            drawCamera.offset.x += GetRandomFloat(-intensity, intensity);
+            drawCamera.offset.y += GetRandomFloat(-intensity, intensity);
         }
-        BeginMode2D(camera);
+        BeginMode2D(drawCamera);
 
-        //PowerupsSpawn
+        // Powerups
         for (int i = 0; i < maxPowerups; i++) {
             if (!powerup[i].active) continue;
             if (powerup[i].life < 3.0f && ((int)(powerup[i].life * 8.0f)) % 2 == 0) continue;
@@ -721,20 +735,6 @@ int main(void){
                 DrawRectanglePro(enemyRect, (Vector2){enemy[i].size/2, enemy[i].size/2}, enemy[i].rotation, enemyColor);
             }
         }
-               // float healthRatio = (float)enemy[i].health / (float)enemy[i].maxHealth;
-                //Color healthColor = healthRatio > 0.75f ? GREEN : (healthRatio > 0.4f ? GOLD : RED);
-                //float pipSize = 9.0f;
-                //float pipGap = 3.0f;
-                //float pipsWidth = enemy[i].maxHealth * pipSize + (enemy[i].maxHealth - 1) * pipGap;
-                //float pipX = enemy[i].position.x - pipsWidth / 2.0f;
-                //float pipY = enemy[i].position.y - enemy[i].size / 2.0f - pipSize - 5.0f;
-                //for (int pip = 0; pip < enemy[i].maxHealth; pip++) {
-                  //  Rectangle pipRect = { pipX + pip * (pipSize + pipGap), pipY, pipSize, pipSize };
-                    //DrawRectangleRec(pipRect, pip < enemy[i].health ? healthColor : BLACK);
-                    //DrawRectangleLinesEx(pipRect, 1.0f, BLACK);
-                //}
-            //}
-        //}
 
         for (int i = 0; i < maxBullets; i++) {
             if (bullet[i].active) {
@@ -742,7 +742,7 @@ int main(void){
             }
         }
 
-        //Player
+        // Player
         if (!isGameOver) {
             bool flickerOn = (invincibleTimer <= 0.0f) ||
                              (((int)(invincibleTimer * flickerRate)) % 2 == 0);
@@ -763,7 +763,7 @@ int main(void){
         }
 
         if (!introActive && !countdownActive) {
-        //Powerup UI
+        // Effects UI
         PowerupType timedTypes[] = { PU_TRIPLE, PU_RAPID, PU_MAGNET };
         float timedValues[] = { tripleTimer, rapidTimer, magnetTimer };
         int effectY = 18;
@@ -781,7 +781,7 @@ int main(void){
             effectY += 44;
         }
 
-        //Stats
+        // Stats
         Rectangle statsPanel = { (float)screenW - 218.0f, 18, 200, 82 };
         DrawRectangleRounded(statsPanel, 0.18f, 8, Fade(BLACK, 0.65f));
         DrawText(TextFormat("SCORE  %d", score), screenW - 204, 27, 18, RAYWHITE);
@@ -815,7 +815,7 @@ int main(void){
             DrawRectangleLinesEx(segment, 1.0f, DARKGRAY);
         }
 
-        //Pickup
+        // Pickup
         if (pickupTextTimer > 0.0f && !isGameOver) {
             float a = fminf(1.0f, pickupTextTimer / 0.5f);
             int toastWidth = MeasureText(pickupText, 20) + 38;
@@ -827,7 +827,7 @@ int main(void){
             DrawText(pickupText, toastX + 20, toastY + 7, 20, Fade(RAYWHITE, a));
         }
 
-        //Notif
+        // Banner
         if (bannerTimer > 0.0f && !isGameOver) {
             float elapsed = bannerDuration - bannerTimer;
             float a = fminf(1.0f, fminf(elapsed / 0.4f, bannerTimer / 0.6f));
@@ -850,21 +850,28 @@ int main(void){
         }
 
         if (isGameOver) {
-            DrawRectangle(0, 0, screenW, screenH, Fade(BLACK, 0.6f));
+            // Vignette + dim
+            float radius = sqrtf((float)(screenW * screenW + screenH * screenH)) / 2.0f;
+            DrawCircleGradient((Vector2){screenW / 2.0f, screenH / 2.0f}, radius,
+                               Fade(BLACK, 0.0f), Fade(BLACK, 0.95f * goEase));
+            DrawRectangle(0, 0, screenW, screenH, Fade(BLACK, 0.55f * goEase));
+
+            // Text fades in late
+            float ta = fminf(1.0f, fmaxf(0.0f, (goProgress - 0.5f) / 0.5f));
             const char *title = "GAME OVER";
             const char *sub = TextFormat("Score: %d   Wave: %d", score, wave);
             const char *hint = "Press R to restart";
-            DrawText(title, (screenW - MeasureText(title, 64)) / 2, screenH/ 2 - 80, 64, RAYWHITE);
-            DrawText(sub, (screenW - MeasureText(sub, 28)) / 2, screenH / 2, 28, RAYWHITE);
-            DrawText(hint, (screenW - MeasureText(hint, 24)) / 2, screenH / 2 + 50, 24, LIGHTGRAY);
+            DrawText(title, (screenW - MeasureText(title, 64)) / 2, screenH/ 2 - 80, 64, Fade(RAYWHITE, ta));
+            DrawText(sub, (screenW - MeasureText(sub, 28)) / 2, screenH / 2, 28, Fade(RAYWHITE, ta));
+            DrawText(hint, (screenW - MeasureText(hint, 24)) / 2, screenH / 2 + 50, 24, Fade(LIGHTGRAY, ta));
         } else if (countdownTimer > 0.0f) {
             int count = (int)ceilf(countdownTimer);
             const char *number = TextFormat("%d", count);
             DrawOutlinedText(number, (screenW - MeasureText(number, 120)) / 2, (screenH - 120) / 2, 120, RAYWHITE, 3, BLACK);
         }
 
-        //DEBUG
-        DrawCircle(screenCenter.x,screenCenter.y,10.0f,GREEN); //CENTER_MARK
+        // Debug
+        DrawCircle(screenCenter.x,screenCenter.y,10.0f,GREEN);
 
         EndDrawing();
     }
