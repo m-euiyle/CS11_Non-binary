@@ -9,9 +9,6 @@
 #define RAD2DEG (180.0f/3.14159265358979323846f)
 #endif
 
-// Hit shake: comment out the next line to switch from camera shake to enemy shake
-#define HIT_SHAKE_CAMERA
-
 typedef struct Enemy {
     Vector2 position;
     float speed;
@@ -308,7 +305,7 @@ int main(void){
     int maxParticles = 256;
     Particle *particles = (Particle *)calloc(maxParticles, sizeof(Particle));
 
-    // Camera: offset stays at screen center, shake is applied only when drawing
+    // Camera
     Camera2D camera = { 0 };
     camera.target = playerPosition;
     camera.offset = screenCenter;
@@ -346,7 +343,7 @@ int main(void){
             if (screenShake.timer < 0.0f) screenShake.timer = 0.0f;
         }
 
-        // Particles (also run during game over)
+        // Particles
         for (int i = 0; i < maxParticles; i++) {
             if (!particles[i].active) continue;
 
@@ -428,7 +425,7 @@ int main(void){
             camera.target.x += (playerPosition.x - camera.target.x) * camAlpha;
             camera.target.y += (playerPosition.y - camera.target.y) * camAlpha;
 
-            // Aim (uses updated camera)
+            // Aim
             Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), camera);
             rotation = atan2f(mouse.y - playerPosition.y, mouse.x - playerPosition.x) * RAD2DEG;
 
@@ -524,9 +521,7 @@ int main(void){
                                            8, 40.0f, 120.0f, 0.40f, 5.0f, ORANGE);
                             enemy[j].active = false;
                             score += 10;
-#ifdef HIT_SHAKE_CAMERA
-                            TriggerScreenShake(&screenShake, 0.08f, 1.5f);
-#endif
+
                             // Drop
                             if (GetRandomFloat(0.0f, 1.0f) < powerupDropChance) {
                                 SpawnPowerup(powerup, maxPowerups, enemy[j].position, powerupLifetime);
@@ -681,7 +676,7 @@ int main(void){
         float goProgress = isGameOver ? fminf(1.0f, gameOverTimer / gameOverDuration) : 0.0f;
         float goEase = goProgress * goProgress * (3.0f - 2.0f * goProgress);
 
-        // Draw camera (copy so shake never leaks into game logic)
+        // DrawCam
         Camera2D drawCamera = camera;
         drawCamera.offset = screenCenter;
         drawCamera.zoom = 1.0f;
@@ -690,7 +685,7 @@ int main(void){
             drawCamera.zoom = 1.0f + (introZoom - 1.0f) * (1.0f - easedProgress);
         }
         if (isGameOver) {
-            drawCamera.zoom = 1.0f + 0.12f * goEase; // slow push-in
+            drawCamera.zoom = 1.0f + 0.12f * goEase;
         }
         if (screenShake.timer > 0.0f && screenShake.duration > 0.0f) {
             float intensity = screenShake.magnitude * screenShake.timer / screenShake.duration;
@@ -763,7 +758,7 @@ int main(void){
         }
 
         if (!introActive && !countdownActive) {
-        // Effects UI
+        // Powerup UI
         PowerupType timedTypes[] = { PU_TRIPLE, PU_RAPID, PU_MAGNET };
         float timedValues[] = { tripleTimer, rapidTimer, magnetTimer };
         int effectY = 18;
@@ -850,13 +845,11 @@ int main(void){
         }
 
         if (isGameOver) {
-            // Vignette + dim
             float radius = sqrtf((float)(screenW * screenW + screenH * screenH)) / 2.0f;
             DrawCircleGradient((Vector2){screenW / 2.0f, screenH / 2.0f}, radius,
                                Fade(BLACK, 0.0f), Fade(BLACK, 0.95f * goEase));
             DrawRectangle(0, 0, screenW, screenH, Fade(BLACK, 0.55f * goEase));
 
-            // Text fades in late
             float ta = fminf(1.0f, fmaxf(0.0f, (goProgress - 0.5f) / 0.5f));
             const char *title = "GAME OVER";
             const char *sub = TextFormat("Score: %d   Wave: %d", score, wave);
@@ -871,7 +864,9 @@ int main(void){
         }
 
         // Debug
-        DrawCircle(screenCenter.x,screenCenter.y,10.0f,GREEN);
+        DrawCircle(screenCenter.x,screenCenter.y,10.0f,GREEN); //Screen center
+        //DrawCircle(playerPosition.x,playerPosition.y,10.0f,BLUE); //Player position
+        //DrawCircle(camera.target.x,camera.target.y,10.0f,RED); //Camera target
 
         EndDrawing();
     }
