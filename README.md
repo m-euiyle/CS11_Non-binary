@@ -1,4 +1,4 @@
-# Survivor.io Clone
+# NonBinary
 
 A C99 desktop survival game built with raylib. The project uses CMake as its
 recommended, cross-platform build system.

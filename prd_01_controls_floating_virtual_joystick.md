@@ -6,7 +6,7 @@
 ---
 
 ## 1. Overview & Objective
-Replicate the responsive, one-thumb floating virtual joystick from *Survivor.io* while maintaining full desktop keyboard (`WASD`/Arrow) parity. In addition to driving player translation, this system tracks the player's last non-zero movement vector (`facingDir`), which governs directional weapons (Shotgun, Katana, Brick, Void Power).
+Replicate the responsive, one-thumb floating virtual joystick from *NonBinary* while maintaining full desktop keyboard (`WASD`/Arrow) parity. In addition to driving player translation, this system tracks the player's last non-zero movement vector (`facingDir`), which governs directional weapons (Shotgun, Katana, Brick, Void Power).
 
 ---
 

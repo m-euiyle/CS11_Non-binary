@@ -6,7 +6,7 @@
 ---
 
 ## 1. Overview & Objective
-Provide *Survivor.io*'s out-of-run progression loop: a pre-run equipment loadout screen featuring **6 Gear Slots**, rarity tiers, gold upgrades, chapter selection, and persistent binary serialization using raylib's file I/O API.
+Provide *NonBinary*'s out-of-run progression loop: a pre-run equipment loadout screen featuring **6 Gear Slots**, rarity tiers, gold upgrades, chapter selection, and persistent binary serialization using raylib's file I/O API.
 
 ---
 

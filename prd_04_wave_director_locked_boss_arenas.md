@@ -6,7 +6,7 @@
 ---
 
 ## 1. Overview & Objective
-Orchestrate the scripted 15-minute combat pacing of a *Survivor.io* chapter, including enemy stat scaling, timed horde/encirclement rushes, locked perimeter Boss fights at 5:00, 10:00, and 15:00, and the supply-only **Lucky Chest** slot-machine reward screen.
+Orchestrate the scripted 15-minute combat pacing of a *NonBinary* chapter, including enemy stat scaling, timed horde/encirclement rushes, locked perimeter Boss fights at 5:00, 10:00, and 15:00, and the supply-only **Lucky Chest** slot-machine reward screen.
 
 ---
 

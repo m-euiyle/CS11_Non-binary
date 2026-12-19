@@ -91,7 +91,7 @@ Each entry lists: pattern, strength window, weakness, rank milestones (as implem
 
 - **Katana → Blade Dance** (EVO: `SUP_SHARPENING_STONE`, melee-dmg-per-star)
   - *Pattern:* sweeping slash arc along `facingDir`; hits all enemies in the wedge.
-  - *Strength window:* minute 3+, best when kiting *through* crowds (slash while running away is the survivor.io skill move).
+  - *Strength window:* minute 3+, best when kiting *through* crowds (slash while running away is the NonBinary skill move).
   - *Weakness:* punishing to stand-still players — a miss hits nothing.
   - *Milestones:* R2 +12% reach; R3 +1 slash; R4 10% faster cooldown; R5 +1 slash; L6 +1 slash.
   - *EVO:* wider, faster radial blade dance — converts a cone into near-360° control.

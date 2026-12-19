@@ -1,5 +1,5 @@
 # ============================================================================
-# Survivor.io Clone - Build System
+# NonBinary - Build System
 # ============================================================================
 
 RAYLIB_ROOT ?=
@@ -26,15 +26,15 @@ CFLAGS ?= -Wall -Wextra -O2 -std=c99
 CFLAGS += -Iinclude $(RAYLIB_CFLAGS)
 LDFLAGS += $(RAYLIB_LIBS)
 
-TARGET = survivor_io
+TARGET = NonBinary_io
 SRCDIR = src
 BUILDDIR = build
 
 # Source files (all C, no .cpp)
-SRCS = $(SRCDIR)/main.c $(SRCDIR)/input.c $(SRCDIR)/entities.c $(SRCDIR)/spatial_grid.c $(SRCDIR)/weapons.c $(SRCDIR)/items.c $(SRCDIR)/wave_director.c $(SRCDIR)/map.c $(SRCDIR)/renderer.c $(SRCDIR)/save_system.c $(SRCDIR)/leaderboard.c
+SRCS = $(SRCDIR)/main.c $(SRCDIR)/input.c $(SRCDIR)/audio.c $(SRCDIR)/entities.c $(SRCDIR)/spatial_grid.c $(SRCDIR)/weapons.c $(SRCDIR)/items.c $(SRCDIR)/wave_director.c $(SRCDIR)/map.c $(SRCDIR)/renderer.c $(SRCDIR)/save_system.c $(SRCDIR)/leaderboard.c
 
 # Header files
-HDRS = include/game_types.h include/input.h include/entities.h include/spatial_grid.h include/weapons.h include/items.h include/wave_director.h include/map.h include/renderer.h include/ui.h include/save_system.h include/leaderboard.h
+HDRS = include/game_types.h include/input.h include/audio.h include/entities.h include/spatial_grid.h include/weapons.h include/items.h include/wave_director.h include/map.h include/renderer.h include/ui.h include/save_system.h include/leaderboard.h
 
 OBJS = $(SRCS:.c=.o)
 

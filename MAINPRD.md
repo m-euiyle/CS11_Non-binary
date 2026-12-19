@@ -1,12 +1,12 @@
 # Product Requirements Document (PRD) & Technical Architecture
-**Project Name:** Survivor.io Clone (C / raylib)  
+**Project Name:** NonBinary (C / raylib)  
 **Target Platform:** Desktop (Windows, Linux, macOS) with Touch/Mouse Virtual Joystick Emulation  
 **Core Tech Stack:** C99/C11, raylib 5.x+, raymath.h  
 
 ---
 
 ## 1. Executive Summary
-This project is a high-performance, data-oriented 2D roguelite bullet-hell survival game inspired by Habby's *Survivor.io*. The player navigates a 15-minute combat stage using a floating virtual joystick (mouse/touch or keyboard), automatically firing directional and auto-aimed abilities against escalating hordes of enemies. Players draft abilities from XP level-ups, collect paired supplies from timed supply crates and Lucky Chests, collect passive run items from item caches, evolve paired abilities, smash destructible props for pickups, and survive locked-arena boss encounters.
+This project is a high-performance, data-oriented 2D roguelite bullet-hell survival game inspired by Habby's *NonBinary*. The player navigates a 15-minute combat stage using a floating virtual joystick (mouse/touch or keyboard), automatically firing directional and auto-aimed abilities against escalating hordes of enemies. Players draft abilities from XP level-ups, collect paired supplies from timed supply crates and Lucky Chests, collect passive run items from item caches, evolve paired abilities, smash destructible props for pickups, and survive locked-arena boss encounters.
 
 ---
 
@@ -58,7 +58,7 @@ To maintain a locked **60 FPS** with $2,000+$ enemies and $5,000+$ projectiles o
 Below is the complete modular file structure needed to compile and run the game cleanly:
 
 ```text
-survivor_io_c/
+NonBinary_io_c/
 ├── Makefile / CMakeLists.txt    # Build script linking -lraylib -lm
 ├── assets/
 │   ├── atlas.png                # Combined sprite sheet (player, mobs, weapons, UI)
@@ -100,6 +100,6 @@ survivor_io_c/
 ## 6. Build & Compilation Command
 To compile all `.c` files together using GCC/Clang:
 ```bash
-gcc src/*.c -o survivor_clone -O2 -Wall -lraylib -lm -lpthread -ldl -lrt -lX11
+gcc src/*.c -o NonBinary -O2 -Wall -lraylib -lm -lpthread -ldl -lrt -lX11
 ```
 *(On Windows with MinGW, link `-lraylib -lopengl32 -lgdi32 -lwinmm`.)*

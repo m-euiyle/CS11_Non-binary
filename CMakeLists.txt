@@ -1,13 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
-project(survivor_io C)
+project(NonBinary_io C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(survivor_io
+add_executable(NonBinary_io
     src/main.c
     src/input.c
+    src/audio.c
     src/entities.c
     src/spatial_grid.c
     src/weapons.c
@@ -17,9 +18,10 @@ add_executable(survivor_io
     src/renderer.c
     src/save_system.c
     src/leaderboard.c
+    src/settings.c
 )
 
-target_include_directories(survivor_io PRIVATE include)
+target_include_directories(NonBinary_io PRIVATE include)
 
 if(POLICY CMP0144)
     cmake_policy(SET CMP0144 NEW)
@@ -30,9 +32,9 @@ set(RAYLIB_SOURCE_DIR "" CACHE PATH "Optional raylib source/header directory")
 find_package(raylib CONFIG QUIET)
 
 if(TARGET raylib)
-    set(SURVIVOR_RAYLIB_TARGET raylib)
+    set(NonBinary_RAYLIB_TARGET raylib)
 elseif(TARGET raylib::raylib)
-    set(SURVIVOR_RAYLIB_TARGET raylib::raylib)
+    set(NonBinary_RAYLIB_TARGET raylib::raylib)
 else()
     find_package(PkgConfig QUIET)
     if(PkgConfig_FOUND)
@@ -40,7 +42,7 @@ else()
     endif()
 
     if(TARGET PkgConfig::RAYLIB)
-        set(SURVIVOR_RAYLIB_TARGET PkgConfig::RAYLIB)
+        set(NonBinary_RAYLIB_TARGET PkgConfig::RAYLIB)
     else()
         find_path(RAYLIB_INCLUDE_DIR
             NAMES raylib.h
@@ -69,25 +71,25 @@ else()
             )
         endif()
 
-        add_library(survivor_raylib UNKNOWN IMPORTED)
-        set_target_properties(survivor_raylib PROPERTIES
+        add_library(NonBinary_raylib UNKNOWN IMPORTED)
+        set_target_properties(NonBinary_raylib PROPERTIES
             IMPORTED_LOCATION "${RAYLIB_LIBRARY}"
             INTERFACE_INCLUDE_DIRECTORIES "${RAYLIB_INCLUDE_DIR};${RAYMATH_INCLUDE_DIR}"
         )
-        target_include_directories(survivor_io PRIVATE
+        target_include_directories(NonBinary_io PRIVATE
             "${RAYLIB_INCLUDE_DIR}"
             "${RAYMATH_INCLUDE_DIR}"
         )
-        set(SURVIVOR_RAYLIB_TARGET survivor_raylib)
+        set(NonBinary_RAYLIB_TARGET NonBinary_raylib)
     endif()
 endif()
 
-target_link_libraries(survivor_io PRIVATE ${SURVIVOR_RAYLIB_TARGET})
+target_link_libraries(NonBinary_io PRIVATE ${NonBinary_RAYLIB_TARGET})
 
 if(WIN32)
-    target_link_libraries(survivor_io PRIVATE opengl32 gdi32 winmm)
+    target_link_libraries(NonBinary_io PRIVATE opengl32 gdi32 winmm)
 elseif(APPLE)
-    target_link_libraries(survivor_io PRIVATE
+    target_link_libraries(NonBinary_io PRIVATE
         "-framework OpenGL"
         "-framework Cocoa"
         "-framework IOKit"
@@ -95,16 +97,16 @@ elseif(APPLE)
     )
 elseif(UNIX)
     find_package(Threads REQUIRED)
-    target_link_libraries(survivor_io PRIVATE m Threads::Threads ${CMAKE_DL_LIBS})
+    target_link_libraries(NonBinary_io PRIVATE m Threads::Threads ${CMAKE_DL_LIBS})
 
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         find_package(X11 QUIET)
         if(X11_FOUND)
-            target_link_libraries(survivor_io PRIVATE X11::X11)
+            target_link_libraries(NonBinary_io PRIVATE X11::X11)
         endif()
         find_library(RT_LIBRARY rt)
         if(RT_LIBRARY)
-            target_link_libraries(survivor_io PRIVATE "${RT_LIBRARY}")
+            target_link_libraries(NonBinary_io PRIVATE "${RT_LIBRARY}")
         endif()
     endif()
 endif()

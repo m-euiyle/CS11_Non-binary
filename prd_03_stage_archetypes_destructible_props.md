@@ -6,7 +6,7 @@
 ---
 
 ## 1. Overview & Objective
-Support *Survivor.io*'s three distinct chapter topologies—**Open Plane**, **Vertical Corridor**, and **Enclosed Box**—alongside destructible crates/barrels that drop vital mid-run consumables (Meat, Magnets, Bombs, Gold).
+Support *NonBinary*'s three distinct chapter topologies—**Open Plane**, **Vertical Corridor**, and **Enclosed Box**—alongside destructible crates/barrels that drop vital mid-run consumables (Meat, Magnets, Bombs, Gold).
 
 ---
 
